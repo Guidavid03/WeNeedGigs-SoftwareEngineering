@@ -76,6 +76,7 @@ export function seedDatabase(db: Database.Database, now = new Date()): void {
 export function resetDatabase(db: Database.Database, now = new Date()): void {
   db.transaction(() => {
     db.exec(`
+      DELETE FROM notification;
       DELETE FROM agreement;
       DELETE FROM application;
       DELETE FROM listing_genre;

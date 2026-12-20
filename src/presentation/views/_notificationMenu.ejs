@@ -1,0 +1,22 @@
+<%# MenuNotificacoes (notification menu). Displays the latest notifications for the signed-in account. %>
+<details class="notification-menu">
+  <summary class="notification-bell" aria-label="Notificações (<%= notifications.length %>)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+    <% if (notifications.length > 0) { %><span class="notification-count" aria-hidden="true"><%= notifications.length > 9 ? '9+' : notifications.length %></span><% } %>
+  </summary>
+  <section class="notification-popover" aria-label="Notificações recentes">
+    <h2>Notificações</h2>
+    <% if (notifications.length === 0) { %>
+      <p class="notification-empty">Não existem notificações.</p>
+    <% } else { %>
+      <ul class="notification-list">
+        <% notifications.forEach((notification) => { %>
+          <li class="notification-item">
+            <p><%= notification.message %></p>
+            <time datetime="<%= notification.createdAt.toISOString() %>"><%= notification.createdAt.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) %></time>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</details>

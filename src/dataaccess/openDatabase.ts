@@ -10,7 +10,6 @@ export function openDatabase(file: string): Database.Database {
   db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
   migrateListingColumns(db);
   migrateApplicationColumns(db);
-  removeLegacyNotificationTable(db);
   return db;
 }
 
@@ -20,11 +19,6 @@ function migrateApplicationColumns(db: Database.Database): void {
   if (columns.some((column) => column.name === 'counter_offer')) {
     db.exec('ALTER TABLE application DROP COLUMN counter_offer');
   }
-}
-
-/** Notifications are out of scope in this iteration; discard the unused table from older local databases. */
-function removeLegacyNotificationTable(db: Database.Database): void {
-  db.exec('DROP TABLE IF EXISTS notification');
 }
 
 /** Adds the Iteration 3 announcement attributes to existing local databases. */

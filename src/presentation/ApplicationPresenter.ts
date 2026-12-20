@@ -48,7 +48,7 @@ export class ApplicationPresenter {
     response.status(400).render('application', this.viewData(
       request,
       listing,
-      'Não foi possível apresentar a candidatura. Verifique se o anúncio ainda aceita candidaturas.',
+      'Não foi possível concluir a candidatura. Atualize a página e tente novamente.',
     ));
   }
 

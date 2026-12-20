@@ -11,6 +11,8 @@ import { ConsultationRepository } from '../dataaccess/ConsultationRepository';
 import { ConsultationRepositorySql } from '../dataaccess/ConsultationRepositorySql';
 import { ListingRepository } from '../dataaccess/ListingRepository';
 import { ListingRepositorySql } from '../dataaccess/ListingRepositorySql';
+import { NotificationRepository } from '../dataaccess/NotificationRepository';
+import { NotificationRepositorySql } from '../dataaccess/NotificationRepositorySql';
 import { Transaction } from '../dataaccess/Transaction';
 import { TransactionSqlite } from '../dataaccess/TransactionSqlite';
 import { UserRepository } from '../dataaccess/UserRepository';
@@ -20,6 +22,7 @@ import { AuthenticationService } from '../domain/services/AuthenticationService'
 import { ConsultationService } from '../domain/services/ConsultationService';
 import { Clock } from '../domain/services/Clock';
 import { SystemClock } from '../domain/services/SystemClock';
+import { NotificationService } from '../domain/services/NotificationService';
 import { AcceptancePresenter } from '../presentation/AcceptancePresenter';
 import { ApplicationPresenter } from '../presentation/ApplicationPresenter';
 import { HomePresenter } from '../presentation/HomePresenter';
@@ -34,10 +37,12 @@ export class AppConfiguration {
   private listingRepository!: ListingRepository;
   private applicationRepository!: ApplicationRepository;
   private agreementRepository!: AgreementRepository;
+  private notificationRepository!: NotificationRepository;
   private consultationRepository!: ConsultationRepository;
   private userRepository!: UserRepository;
   private transaction!: Transaction;
   private applicationService!: ApplicationService;
+  private notificationService!: NotificationService;
   private consultationService!: ConsultationService;
   private authenticationService!: AuthenticationService;
   private clock!: Clock;
@@ -54,6 +59,7 @@ export class AppConfiguration {
     this.listingRepository = new ListingRepositorySql(this.db);
     this.applicationRepository = new ApplicationRepositorySql(this.db);
     this.agreementRepository = new AgreementRepositorySql(this.db);
+    this.notificationRepository = new NotificationRepositorySql(this.db);
     this.consultationRepository = new ConsultationRepositorySql(this.db);
     this.userRepository = new UserRepositorySql(this.db);
     this.transaction = new TransactionSqlite(this.db);
@@ -62,10 +68,12 @@ export class AppConfiguration {
   /** Create the clock and domain services. */
   createServices(): void {
     this.clock = new SystemClock();
+    this.notificationService = new NotificationService(this.notificationRepository, this.clock);
     this.applicationService = new ApplicationService(
       this.listingRepository,
       this.applicationRepository,
       this.agreementRepository,
+      this.notificationService,
       this.clock,
       this.transaction,
     );
@@ -96,6 +104,13 @@ export class AppConfiguration {
       }),
     );
     server.use(csrfProtection);
+    server.use((request, response, next) => {
+      const username = request.session.username;
+      response.locals.notifications = username === undefined
+        ? []
+        : this.notificationService.listForRecipient(username);
+      next();
+    });
 
     server.get('/', (req, res) => this.homePresenter.show(req, res));
     server.get('/login', (req, res) => this.loginPresenter.showForm(req, res));

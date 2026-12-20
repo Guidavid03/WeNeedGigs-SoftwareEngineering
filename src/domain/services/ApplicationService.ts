@@ -1,19 +1,23 @@
-// ServicoCandidatura (ApplicationService). Iteration 3, 4.2 and 6.5: coordinates UC09 and UC11 in a transaction (RNF08).
+// ServicoCandidatura (ApplicationService). Iteration 3, 4.2 and 6.5: coordinates UC09 and UC11, including notifications, in a transaction (RNF08).
 import { AgreementRepository } from '../../dataaccess/AgreementRepository';
 import { ApplicationRepository } from '../../dataaccess/ApplicationRepository';
-import { ListingRepository } from '../../dataaccess/ListingRepository';
 import { Transaction } from '../../dataaccess/Transaction';
+import { ListingRepository } from '../../dataaccess/ListingRepository';
+import { Listing } from '../entities/Listing';
+import { NotificationType } from '../entities/NotificationType';
 import { ApplicationData } from '../dtos/ApplicationData';
 import { Agreement } from '../entities/Agreement';
 import { Application } from '../entities/Application';
 import { ApplicationState } from '../entities/ApplicationState';
 import { Clock } from './Clock';
+import { NotificationService } from './NotificationService';
 
 export class ApplicationService {
   constructor(
     private readonly listingRepository: ListingRepository,
     private readonly applicationRepository: ApplicationRepository,
     private readonly agreementRepository: AgreementRepository,
+    private readonly notificationService: NotificationService,
     private readonly clock: Clock,
     private readonly transaction: Transaction,
   ) {}
@@ -36,6 +40,7 @@ export class ApplicationService {
         username,
       );
       this.applicationRepository.insert(application);
+      this.notifyOrFail(NotificationType.APPLICATION_RECEIVED, listing.getVenueUsername(), listing);
       return true;
     });
   }
@@ -65,6 +70,18 @@ export class ApplicationService {
       this.agreementRepository.insert(agreement);
       this.listingRepository.update(listing);
       this.applicationRepository.update([application, ...otherPending]);
+      this.notifyOrFail(
+        NotificationType.APPLICATION_ACCEPTED,
+        application.getArtistUsername(),
+        listing,
+      );
+      otherPending.forEach((pending) => {
+        this.notifyOrFail(
+          NotificationType.APPLICATIONS_SUSPENDED,
+          pending.getArtistUsername(),
+          listing,
+        );
+      });
 
       return true;
     });
@@ -77,6 +94,12 @@ export class ApplicationService {
     } catch (error) {
       console.error(error);
       return false;
+    }
+  }
+
+  private notifyOrFail(type: NotificationType, recipient: string, listing: Listing): void {
+    if (!this.notificationService.notify(type, recipient, listing)) {
+      throw new Error(`Could not persist ${type} notification for ${recipient}`);
     }
   }
 }

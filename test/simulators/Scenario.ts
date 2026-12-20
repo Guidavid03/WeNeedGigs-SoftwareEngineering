@@ -6,7 +6,9 @@ import { AgreementRepositoryTest } from './AgreementRepositoryTest';
 import { ApplicationRepositoryTest } from './ApplicationRepositoryTest';
 import { FixedClock } from './FixedClock';
 import { ListingRepositoryTest } from './ListingRepositoryTest';
+import { NotificationRepositoryTest } from './NotificationRepositoryTest';
 import { TestTransaction } from './TestTransaction';
+import { NotificationService } from '../../src/domain/services/NotificationService';
 
 export const NOW = new Date('2026-12-01T10:00:00Z');
 /** Fixed test date: the deadline is one week before the 2026-12-20 performance. */
@@ -19,6 +21,8 @@ export class Scenario {
   readonly listingRepository = new ListingRepositoryTest();
   readonly applicationRepository = new ApplicationRepositoryTest();
   readonly agreementRepository = new AgreementRepositoryTest();
+  readonly notificationRepository = new NotificationRepositoryTest();
+  readonly notificationService = new NotificationService(this.notificationRepository, this.clock);
   readonly service: ApplicationService;
 
   constructor() {
@@ -26,6 +30,7 @@ export class Scenario {
       this.listingRepository,
       this.applicationRepository,
       this.agreementRepository,
+      this.notificationService,
       this.clock,
       new TestTransaction(),
     );

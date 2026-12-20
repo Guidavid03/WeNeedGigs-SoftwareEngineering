@@ -49,3 +49,18 @@ CREATE TABLE IF NOT EXISTS agreement (
   state               TEXT NOT NULL CHECK (state IN ('ACTIVE', 'CANCELLED')),
   cancellation_reason TEXT
 );
+
+CREATE TABLE IF NOT EXISTS notification (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  type       TEXT NOT NULL CHECK (type IN (
+    'APPLICATION_RECEIVED', 'APPLICATION_ACCEPTED', 'APPLICATIONS_SUSPENDED',
+    'AGREEMENT_CANCELLED', 'REVIEWS_AVAILABLE', 'REVIEW_REMINDER'
+  )),
+  recipient  TEXT NOT NULL REFERENCES user(username),
+  message    TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  listing_id INTEGER NOT NULL REFERENCES listing(id)
+);
+
+CREATE INDEX IF NOT EXISTS notifications_by_recipient
+  ON notification (recipient, created_at DESC, id DESC);

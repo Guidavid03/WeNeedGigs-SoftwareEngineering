@@ -40,7 +40,7 @@ export class ListingPresenter {
     const acceptanceMessage = acceptanceResult === 'success'
       ? 'Candidatura aceite. O anúncio foi acordado.'
       : acceptanceResult === 'error'
-        ? 'Não foi possível aceitar a candidatura. Confirme o estado da candidatura, do anúncio e o prazo.'
+        ? 'Não foi possível concluir a aceitação. Atualize a página e tente novamente.'
         : null;
 
     response.render('listingApplications', {
